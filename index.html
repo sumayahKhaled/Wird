@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رفيق الحفظ - خطة ما قبل رمضان</title>
+    
+    <!-- تحميل خط IBM Plex Sans Arabic كبديل رسمي مطابق لخط ثمانية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- تحميل أيقونات Phosphor -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        // محاولة استدعاء خط ثمانية أولاً إذا كان مثبتاً، ثم IBM Plex Sans Arabic
+                        sans: ['"Thmanyah Sans"', '"IBM Plex Sans Arabic"', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#F4F7F6',
+                        paper: '#FFFFFF',
+                        ink: '#18181B',
+                        muted: '#71717A',
+                        mint: {
+                            50: '#ECFDF5',
+                            100: '#D1FAE5',
+                            400: '#34D399',
+                            500: '#10B981',
+                            600: '#059669',
+                            700: '#047857',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* خلفية متدرجة ناعمة مستوحاة من التصميم المرفق */
+        body {
+            background: linear-gradient(180deg, #34B37E 0%, #6DD5A8 35%, #EBF5F2 75%, #F4F7F6 100%);
+            color: #18181B;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* تأثير البطاقات المتراكمة المائلة (Stacked Cards) */
+        .cards-stack-wrapper {
+            position: relative;
+            width: 100%;
+            padding-top: 8px;
+            padding-bottom: 18px;
+        }
+
+        .card-back-1 {
+            position: absolute;
+            inset: 14px 12px 6px 12px;
+            background: rgba(255, 255, 255, 0.72);
+            border-radius: 32px;
+            transform: rotate(3.5deg) translateY(8px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.06);
+            z-index: 1;
+            transition: transform 0.4s ease;
+        }
+
+        .card-back-2 {
+            position: absolute;
+            inset: 22px 24px 0px 24px;
+            background: rgba(255, 255, 255, 0.45);
+            border-radius: 32px;
+            transform: rotate(-3deg) translateY(14px);
+            z-index: 0;
+            transition: transform 0.4s ease;
+        }
+
+        .card-front {
+            position: relative;
+            z-index: 10;
+            background: #FFFFFF;
+            border-radius: 32px;
+            transform: rotate(-1.2deg);
+            box-shadow: 0 20px 40px -12px rgba(16, 65, 45, 0.14);
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+        }
+
+        .card-front:hover {
+            transform: rotate(0deg);
+        }
+
+        .slide-next {
+            animation: slideNext 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .slide-prev {
+            animation: slidePrev 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes slideNext {
+            0% { opacity: 0; transform: translateX(-35px) rotate(-5deg) scale(0.96); }
+            100% { opacity: 1; transform: translateX(0) rotate(-1.2deg) scale(1); }
+        }
+
+        @keyframes slidePrev {
+            0% { opacity: 0; transform: translateX(35px) rotate(4deg) scale(0.96); }
+            100% { opacity: 1; transform: translateX(0) rotate(-1.2deg) scale(1); }
+        }
+
+        /* إخفاء أسهم حقول الأرقام */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+
+        /* تخصيص شريط التمرير لقائمة السور */
+        .surah-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .surah-scroll::-webkit-scrollbar-thumb {
+            background-color: #CBD5E1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+    <!-- الشريط العلوي الهادئ -->
+    <header class="w-full max-w-md mx-auto pt-5 px-5">
+        <!-- أزرار علوية دائرية مثل التصميم -->
+        <div class="flex items-center justify-between mb-3">
+            <div class="inline-flex items-center bg-white/20 backdrop-blur-md text-white px-4 py-1.5 rounded-full text-xs font-bold border border-white/25">
+                <span id="ramadanCountdownText">باقي -- يوم على رمضان</span>
+            </div>
+
+            <button onclick="openSettings()" class="px-3.5 py-1.5 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md text-white text-xs font-bold flex items-center justify-center border border-white/25 transition-all active:scale-95" title="تعديل الاسم والسور">
+                تعديل الخطة
+            </button>
+        </div>
+
+        <!-- العنوان الرئيسي واسم الطالبة والهدف -->
+        <div class="text-center text-white mb-4">
+            <p class="text-xs text-white/85 font-medium mb-0.5">يا هلا والله بـ <strong id="displayUserName" class="underline decoration-white/40">---</strong></p>
+            <h1 class="text-2xl font-bold tracking-tight drop-shadow-2xs">خطة الحفظ قبل رمضان</h1>
+            <p class="text-xs text-white/90 mt-1 line-clamp-1 px-2" id="displaySurahNames">لم يتم تحديد السور بعد</p>
+        </div>
+
+        <!-- شريط التقدم المدمج -->
+        <div class="bg-white/20 backdrop-blur-md border border-white/25 rounded-2xl p-3 text-white">
+            <div class="flex justify-between text-xs font-bold mb-1.5">
+                <span id="progressText">0 من 0 صفحة</span>
+                <span id="progressPercent">0%</span>
+            </div>
+            <div class="w-full h-2 bg-black/15 rounded-full overflow-hidden">
+                <div id="progressBar" class="h-full bg-white rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- القسم الأوسط: البطاقات المتراكمة المائلة (Stacked Flashcards) -->
+    <main class="w-full max-w-md mx-auto px-5 my-auto py-3 flex flex-col items-center">
+        
+        <div class="cards-stack-wrapper">
+            <!-- البطاقات الخلفية لإعطاء عمق بصري مثل الصورة -->
+            <div class="card-back-2"></div>
+            <div class="card-back-1"></div>
+
+            <!-- البطاقة الأمامية النشطة -->
+            <div id="flashcard" class="card-front p-6 border border-white">
+                
+                <!-- رأس البطاقة: اسم اليوم والتاريخ + مؤشر الحالة -->
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 id="cardDayBadge" class="text-sm font-bold text-ink">اليوم 1</h2>
+                        <p id="cardDateText" class="text-[11px] font-medium text-muted">الثلاثاء، 8 ديسمبر</p>
+                    </div>
+
+                    <span id="cardStatusPill" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">
+                        قيد الانتظار
+                    </span>
+                </div>
+
+                <!-- محتوى البطاقة (يتغير بين يوم حفظ ويوم عطلة) -->
+                <div id="cardBody" class="min-h-[195px] flex flex-col justify-center">
+                    <!-- يتم تعبئته برمجياً -->
+                </div>
+
+                <!-- صندوق الرسالة التحفيزية / التنبيه الذكي -->
+                <div id="smartFeedbackBox" class="mt-4 p-3.5 rounded-2xl text-xs leading-relaxed border transition-all duration-300">
+                    <!-- يتم تعبئته برمجياً -->
+                </div>
+
+                <!-- وسوم سفلية داخل البطاقة (Tags) مثل الصورة المرفقة -->
+                <div class="flex items-stretch justify-center gap-1.5 mt-4 pt-3 border-t border-stone-100">
+                    <span class="flex-1 flex items-center justify-center text-center px-2 py-1.5 rounded-full bg-stone-100 text-stone-600 text-[11px] font-semibold leading-tight" id="tagRemaining">باقي -- صفحة</span>
+                    <span class="flex-1 flex items-center justify-center text-center px-2 py-1.5 rounded-full bg-stone-100 text-stone-600 text-[11px] font-semibold leading-tight" id="tagDaysNeeded">-- يوم للختم</span>
+                    <span class="flex-1 flex items-center justify-center text-center px-2 py-1.5 rounded-full bg-amber-50 text-amber-700 text-[11px] font-semibold leading-tight">خميس وجمعة عطلة</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- شريط التنقل السفلي العائم (مثل شريط الأيقونات في الصورة) -->
+        <div class="mt-4 bg-white/90 backdrop-blur-md border border-white shadow-lg rounded-full px-3 py-2 flex items-center gap-2">
+            <button onclick="navigateCard(-1)" id="prevBtn" class="w-10 h-10 rounded-full hover:bg-stone-100 text-ink flex items-center justify-center transition-all active:scale-90 disabled:opacity-30" title="اليوم السابق">
+                <i class="ph-bold ph-caret-right text-lg"></i>
+            </button>
+
+            <button onclick="jumpToToday()" class="px-4 py-2 rounded-full bg-ink text-white text-xs font-bold hover:bg-stone-800 transition-all active:scale-95">
+                بطاقة اليوم
+            </button>
+
+            <button onclick="navigateCard(1)" id="nextBtn" class="w-10 h-10 rounded-full hover:bg-stone-100 text-ink flex items-center justify-center transition-all active:scale-90 disabled:opacity-30" title="اليوم التالي">
+                <i class="ph-bold ph-caret-left text-lg"></i>
+            </button>
+        </div>
+    </main>
+
+    <!-- تلميح بسيط في الأسفل -->
+    <footer class="w-full max-w-md mx-auto px-5 pb-4 text-center">
+        <p class="text-[11px] text-stone-500 font-medium">
+            اسحبي البطاقة يميناً أو يساراً للتنقل بين الأيام
+        </p>
+    </footer>
+
+    <!-- نافذة الإعدادات المبسطة (الاسم + اختيار السور + عدد الصفحات اليومي فقط) -->
+    <div id="settingsModal" class="fixed inset-0 bg-black/45 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-[32px] w-full max-w-md p-6 shadow-2xl border border-stone-100 animate-[slideNext_0.25s_ease-out]">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-ink">ضبطي خطتكِ قبل رمضان</h3>
+                    <p class="text-xs text-muted">الحسبة جاهزة بالصفحات، والخميس والجمعة إجازة</p>
+                </div>
+                <button onclick="closeSettings()" id="closeModalBtn" class="w-9 h-9 rounded-full bg-stone-100 text-muted hover:text-ink flex items-center justify-center">
+                    <i class="ph-bold ph-x text-base"></i>
+                </button>
+            </div>
+
+            <form id="settingsForm" onsubmit="saveSettings(event)" class="space-y-4">
+                <!-- الاسم -->
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1.5">ايش اسمكِ؟</label>
+                    <input type="text" id="inputUserName" required placeholder="اكتبي اسمكِ هنا..." 
+                        class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-medium">
+                </div>
+
+                <!-- اختيار السور (متعدد) -->
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-xs font-bold text-stone-700">اختاري السور اللي ناوية تحفظيها</label>
+                        <span id="selectedSurahsSummary" class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
+                            0 صفحات
+                        </span>
+                    </div>
+                    
+                    <!-- حقل بحث سريع عن السورة -->
+                    <input type="text" id="surahSearchInput" oninput="filterSurahsList()" placeholder="دوري على اسم السورة..." 
+                        class="w-full px-3.5 py-2 mb-2 rounded-xl border border-stone-200 text-xs outline-none focus:border-emerald-500 bg-stone-50">
+
+                    <div id="surahsCheckboxList" class="surah-scroll max-h-44 overflow-y-auto border border-stone-200 rounded-2xl p-2 grid grid-cols-2 gap-1.5 bg-stone-50/50">
+                        <!-- يتم تعبئة السور الـ 114 برمجياً -->
+                    </div>
+                </div>
+
+                <!-- الورد اليومي بالصفحات فقط -->
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1.5">كم صفحة بتحفظي كل يوم؟</label>
+                    <div class="flex items-center gap-3">
+                        <input type="number" id="inputDailyPages" min="1" max="50" required value="2" 
+                            class="w-full px-4 py-2.5 rounded-2xl border border-stone-200 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-bold text-center">
+                        <span class="text-sm font-bold text-stone-600 shrink-0 bg-stone-100 px-4 py-2.5 rounded-2xl">صفحة / يوم</span>
+                    </div>
+                </div>
+
+                <div class="pt-1">
+                    <button type="submit" id="saveSettingsBtn" class="w-full py-3.5 bg-ink hover:bg-stone-800 text-white font-bold rounded-full shadow-md transition-all active:scale-[0.99]">
+                        يلا نبدأ بسم الله
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- ثوابت وإعدادات التطبيق ---
+        const STORAGE_KEY = 'ramadan_quran_plan_v3';
+        
+        // قائمة سور القرآن الكريم الـ 114 مع عدد صفحات كل سورة تقريباً (مصحف المدينة)
+        const QURAN_SURAHS = [
+            { id: 1, name: 'الفاتحة', pages: 1 }, { id: 2, name: 'البقرة', pages: 48 }, { id: 3, name: 'آل عمران', pages: 27 },
+            { id: 4, name: 'النساء', pages: 29 }, { id: 5, name: 'المائدة', pages: 22 }, { id: 6, name: 'الأنعام', pages: 23 },
+            { id: 7, name: 'الأعراف', pages: 26 }, { id: 8, name: 'الأنفال', pages: 10 }, { id: 9, name: 'التوبة', pages: 21 },
+            { id: 10, name: 'يونس', pages: 14 }, { id: 11, name: 'هود', pages: 14 }, { id: 12, name: 'يوسف', pages: 14 },
+            { id: 13, name: 'الرعد', pages: 7 }, { id: 14, name: 'إبراهيم', pages: 7 }, { id: 15, name: 'الحجر', pages: 6 },
+            { id: 16, name: 'النحل', pages: 15 }, { id: 17, name: 'الإسراء', pages: 12 }, { id: 18, name: 'الكهف', pages: 12 },
+            { id: 19, name: 'مريم', pages: 8 }, { id: 20, name: 'طه', pages: 10 }, { id: 21, name: 'الأنبياء', pages: 10 },
+            { id: 22, name: 'الحج', pages: 10 }, { id: 23, name: 'المؤمنون', pages: 8 }, { id: 24, name: 'النور', pages: 10 },
+            { id: 25, name: 'الفرقان', pages: 8 }, { id: 26, name: 'الشعراء', pages: 10 }, { id: 27, name: 'النمل', pages: 9 },
+            { id: 28, name: 'القصص', pages: 11 }, { id: 29, name: 'العنكبوت', pages: 8 }, { id: 30, name: 'الروم', pages: 7 },
+            { id: 31, name: 'لقمان', pages: 4 }, { id: 32, name: 'السجدة', pages: 3 }, { id: 33, name: 'الأحزاب', pages: 10 },
+            { id: 34, name: 'سبأ', pages: 7 }, { id: 35, name: 'فاطر', pages: 6 }, { id: 36, name: 'يس', pages: 6 },
+            { id: 37, name: 'الصافات', pages: 7 }, { id: 38, name: 'ص', pages: 6 }, { id: 39, name: 'الزمر', pages: 9 },
+            { id: 40, name: 'غافر', pages: 10 }, { id: 41, name: 'فصلت', pages: 6 }, { id: 42, name: 'الشورى', pages: 7 },
+            { id: 43, name: 'الزخرف', pages: 7 }, { id: 44, name: 'الدخان', pages: 3 }, { id: 45, name: 'الجاثية', pages: 4 },
+            { id: 46, name: 'الأحقاف', pages: 5 }, { id: 47, name: 'محمد', pages: 4 }, { id: 48, name: 'الفتح', pages: 5 },
+            { id: 49, name: 'الحجرات', pages: 3 }, { id: 50, name: 'ق', pages: 3 }, { id: 51, name: 'الذاريات', pages: 3 },
+            { id: 52, name: 'الطور', pages: 3 }, { id: 53, name: 'النجم', pages: 3 }, { id: 54, name: 'القمر', pages: 3 },
+            { id: 55, name: 'الرحمن', pages: 4 }, { id: 56, name: 'الواقعة', pages: 4 }, { id: 57, name: 'الحديد', pages: 5 },
+            { id: 58, name: 'المجادلة', pages: 4 }, { id: 59, name: 'الحشر', pages: 4 }, { id: 60, name: 'الممتحنة', pages: 3 },
+            { id: 61, name: 'الصف', pages: 2 }, { id: 62, name: 'الجمعة', pages: 2 }, { id: 63, name: 'المنافقون', pages: 2 },
+            { id: 64, name: 'التغابن', pages: 2 }, { id: 65, name: 'الطلاق', pages: 2 }, { id: 66, name: 'التحريم', pages: 2 },
+            { id: 67, name: 'الملك', pages: 3 }, { id: 68, name: 'القلم', pages: 3 }, { id: 69, name: 'الحاقة', pages: 2 },
+            { id: 70, name: 'المعارج', pages: 2 }, { id: 71, name: 'نوح', pages: 2 }, { id: 72, name: 'الجن', pages: 2 },
+            { id: 73, name: 'المزمل', pages: 2 }, { id: 74, name: 'المدثر', pages: 2 }, { id: 75, name: 'القيامة', pages: 2 },
+            { id: 76, name: 'الإنسان', pages: 2 }, { id: 77, name: 'المرسلات', pages: 2 }, { id: 78, name: 'النبأ', pages: 2 },
+            { id: 79, name: 'النازعات', pages: 2 }, { id: 80, name: 'عبس', pages: 1 }, { id: 81, name: 'التكوير', pages: 1 },
+            { id: 82, name: 'الانفطار', pages: 1 }, { id: 83, name: 'المطففين', pages: 2 }, { id: 84, name: 'الانشقاق', pages: 1 },
+            { id: 85, name: 'البروج', pages: 1 }, { id: 86, name: 'الطارق', pages: 1 }, { id: 87, name: 'الأعلى', pages: 1 },
+            { id: 88, name: 'الغاشية', pages: 1 }, { id: 89, name: 'الفجر', pages: 2 }, { id: 90, name: 'البلد', pages: 1 },
+            { id: 91, name: 'الشمس', pages: 1 }, { id: 92, name: 'الليل', pages: 1 }, { id: 93, name: 'الضحى', pages: 1 },
+            { id: 94, name: 'الشرح', pages: 1 }, { id: 95, name: 'التين', pages: 1 }, { id: 96, name: 'العلق', pages: 1 },
+            { id: 97, name: 'القدر', pages: 1 }, { id: 98, name: 'البينة', pages: 1 }, { id: 99, name: 'الزلزلة', pages: 1 },
+            { id: 100, name: 'العاديات', pages: 1 }, { id: 101, name: 'القارعة', pages: 1 }, { id: 102, name: 'التكاثر', pages: 1 },
+            { id: 103, name: 'العصر', pages: 1 }, { id: 104, name: 'الهمزة', pages: 1 }, { id: 105, name: 'الفيل', pages: 1 },
+            { id: 106, name: 'قريش', pages: 1 }, { id: 107, name: 'الماعون', pages: 1 }, { id: 108, name: 'الكوثر', pages: 1 },
+            { id: 109, name: 'الكافرون', pages: 1 }, { id: 110, name: 'النصر', pages: 1 }, { id: 111, name: 'المسد', pages: 1 },
+            { id: 112, name: 'الإخلاص', pages: 1 }, { id: 113, name: 'الفلق', pages: 1 }, { id: 114, name: 'الناس', pages: 1 }
+        ];
+
+        const ARABIC_DAYS = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+        const ARABIC_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+        // نصوص UX Writing عصرية، قصيرة، غير مستهلكة عند الإنجاز
+        const MOTIVATIONAL_QUOTES = [
+            "خطوة ثابتة! كذا الشغل الصح، قربتي توصلين لهدفكِ.",
+            "إنجاز يفتح النفس، استمري بنفس هذي الهمة الحلوة.",
+            "ثباتكِ اليوم يفرق كثير بكره، فخورين باستمراركِ.",
+            "صفحة ورا صفحة، وحلم الختم قبل رمضان صار أقرب.",
+            "عزيمتكِ تدرس! كل يوم تثبتين إنكِ قدها وقدود.",
+            "روقان وإنجاز، هذي الأيام اللي بتفرحين فيها ليلة رمضان."
+        ];
+
+        // نصوص UX Writing متدرجة الحزن والتنبيه عند تسجيل صفر
+        const ZERO_STREAK_MESSAGES = [
+            {
+                title: "افاا.. ليش الوقفة اليوم؟",
+                body: "يوم واحد راح، بس لسه نقدر نلحق. لا تخلين الكسل يسرق حلمكِ،"
+            },
+            {
+                title: "يومين ورا بعض؟ بدأت الخطة تبعد",
+                body: "الانقطاع المتواصل يصعّب الرجعة ويزيد الحمل عليكِ،"
+            },
+            {
+                title: "3 أيام متواصلة بدون حفظ.. الوضع يزعل",
+                body: "كل يوم يمر بدون حفظ يبعدكِ أكثر عن الختم قبل رمضان،"
+            },
+            {
+                title: "أيام كثيرة راحت من يدكِ.. لا تستسلمين",
+                body: "قلبي على خطتكِ لا تضيع! ارجعي لو بنص صفحة اليوم،"
+            }
+        ];
+
+        // الحالة الافتراضية للتطبيق (الاسم والسور فارغة في البداية)
+        let appState = {
+            isConfigured: false,
+            userName: '',
+            selectedSurahIds: [],
+            dailyTarget: 2,
+            startDate: getTodayISO(),
+            ramadanDate: getDefaultRamadanDate(),
+            logs: {}
+        };
+
+        let currentCardIndex = 0;
+        let timelineDates = [];
+        let tempSelectedIds = new Set();
+
+        // --- دوال مساعدة للتواريخ ---
+        function getTodayISO() {
+            return formatDateISO(new Date());
+        }
+
+        function formatDateISO(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function parseISO(isoStr) {
+            const [y, m, d] = isoStr.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+
+        // حساب موعد رمضان القادم تلقائياً (رمضان 1448 هـ يوافق 8 فبراير 2027)
+        function getDefaultRamadanDate() {
+            const today = new Date();
+            let ramadan = new Date(2027, 1, 8); 
+            if (today >= ramadan) {
+                ramadan = new Date(today.getFullYear() + 1, 0, 28);
+            }
+            return formatDateISO(ramadan);
+        }
+
+        // الخميس (4) والجمعة (5) عطلة
+        function isWeekendOff(dateObj) {
+            const day = dateObj.getDay();
+            return day === 4 || day === 5;
+        }
+
+        // --- حساب تفاصيل السور المختارة ---
+        function getSelectedSurahsInfo() {
+            const selected = QURAN_SURAHS.filter(s => appState.selectedSurahIds.includes(s.id));
+            if (selected.length === 0) {
+                return { namesText: 'لم يتم تحديد السور بعد', totalPages: 0 };
+            }
+            const totalPages = selected.reduce((sum, s) => sum + s.pages, 0);
+            const namesText = selected.length <= 3 
+                ? selected.map(s => 'سورة ' + s.name).join('، ')
+                : `${selected.slice(0, 2).map(s => 'سورة ' + s.name).join('، ')} و ${selected.length - 2} سور أخرى`;
+            
+            return { namesText, totalPages };
+        }
+
+        // --- إدارة التخزين المحلي ---
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    appState = { ...appState, ...JSON.parse(saved) };
+                }
+            } catch (e) {
+                console.error("خطأ في قراءة البيانات", e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error("خطأ في حفظ البيانات", e);
+            }
+        }
+
+        // --- بناء الجدول الزمني للأيام ---
+        function buildTimeline() {
+            timelineDates = [];
+            const start = parseISO(appState.startDate);
+            const end = parseISO(appState.ramadanDate);
+            
+            const minEnd = new Date(start);
+            minEnd.setDate(minEnd.getDate() + 60);
+            const finalEnd = end > minEnd ? end : minEnd;
+
+            let curr = new Date(start);
+            while (curr <= finalEnd) {
+                timelineDates.push(formatDateISO(curr));
+                curr.setDate(curr.getDate() + 1);
+            }
+
+            const todayStr = getTodayISO();
+            const todayIdx = timelineDates.indexOf(todayStr);
+            currentCardIndex = todayIdx !== -1 ? todayIdx : 0;
+        }
+
+        // --- الحسابات الذكية للخطة والتأخير بالصفحات ---
+        function calculateMetrics() {
+            const today = parseISO(getTodayISO());
+            const ramadan = parseISO(appState.ramadanDate);
+            const surahInfo = getSelectedSurahsInfo();
+            
+            const diffTime = ramadan - today;
+            const daysToRamadan = Math.max(0, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
+
+            let totalMemorized = 0;
+            const todayISO = getTodayISO();
+            for (const key in appState.logs) {
+                if (key > todayISO) continue;
+
+                const val = Number(appState.logs[key]);
+                if (!isNaN(val) && val > 0) {
+                    totalMemorized += val;
+                }
+            }
+
+            const remainingPages = Math.max(0, surahInfo.totalPages - totalMemorized);
+            const activeDaysNeeded = Math.ceil(remainingPages / appState.dailyTarget);
+
+            let availableStudyDaysBeforeRamadan = 0;
+            let tempDate = new Date(today);
+            while (tempDate < ramadan) {
+                if (!isWeekendOff(tempDate)) {
+                    availableStudyDaysBeforeRamadan++;
+                }
+                tempDate.setDate(tempDate.getDate() + 1);
+            }
+
+            let expectedByToday = 0;
+            let actualByToday = 0;
+
+            for (let i = 0; i < timelineDates.length; i++) {
+                const dStr = timelineDates[i];
+                if (dStr > todayISO) break;
+                const dObj = parseISO(dStr);
+                if (!isWeekendOff(dObj)) {
+                    expectedByToday += appState.dailyTarget;
+                }
+                if (appState.logs[dStr] !== undefined) {
+                    actualByToday += Number(appState.logs[dStr]);
+                }
+            }
+
+            const deficitPages = Math.max(0, expectedByToday - actualByToday);
+            const delayDays = Math.ceil(deficitPages / appState.dailyTarget);
+
+            // حساب عدد أيام الانقطاع المتواصلة (تجاهل أيام العطلة الخميس والجمعة)
+            let consecutiveZeroDays = 0;
+            for (let i = currentCardIndex; i >= 0; i--) {
+                const dStr = timelineDates[i];
+                const dObj = parseISO(dStr);
+                if (isWeekendOff(dObj)) continue; // تخطي العطلة لأنها ليست انقطاعاً
+                
+                if (appState.logs[dStr] !== undefined && Number(appState.logs[dStr]) === 0) {
+                    consecutiveZeroDays++;
+                } else {
+                    break;
+                }
+            }
+
+            return {
+                surahInfo,
+                daysToRamadan,
+                totalMemorized,
+                remainingPages,
+                activeDaysNeeded,
+                availableStudyDaysBeforeRamadan,
+                delayDays,
+                consecutiveZeroDays
+            };
+        }
+
+        // --- تحديث الواجهة بالكامل ---
+        function renderUI(animationDirection = '') {
+            const metrics = calculateMetrics();
+
+            // 1. الشريط العلوي
+            document.getElementById('ramadanCountdownText').textContent = 
+                metrics.daysToRamadan === 0 ? 'مبارك عليكم شهر رمضان' : `باقي ${metrics.daysToRamadan} يوم على رمضان`;
+            
+            document.getElementById('displayUserName').textContent = appState.userName || '---';
+            document.getElementById('displaySurahNames').textContent = metrics.surahInfo.namesText;
+
+            // 2. شريط التقدم العام بالصفحات
+            const percent = metrics.surahInfo.totalPages > 0 
+                ? Math.min(100, Math.round((metrics.totalMemorized / metrics.surahInfo.totalPages) * 100)) 
+                : 0;
+            document.getElementById('progressText').textContent = `${metrics.totalMemorized} من ${metrics.surahInfo.totalPages} صفحة`;
+            document.getElementById('progressPercent').textContent = `${percent}%`;
+            document.getElementById('progressBar').style.width = `${percent}%`;
+
+            // 3. الوسوم السفلية في البطاقة
+            document.getElementById('tagRemaining').textContent = `باقي ${metrics.remainingPages} صفحة`;
+            document.getElementById('tagDaysNeeded').textContent = `${metrics.activeDaysNeeded} يوم للختم`;
+
+            // 4. أزرار التنقل
+            document.getElementById('prevBtn').disabled = currentCardIndex <= 0;
+            document.getElementById('nextBtn').disabled = currentCardIndex >= timelineDates.length - 1;
+
+            // 5. رسم البطاقة الحالية
+            renderCurrentCard(metrics, animationDirection);
+        }
+
+        function renderCurrentCard(metrics, animationDirection) {
+            const cardEl = document.getElementById('flashcard');
+            if (animationDirection) {
+                cardEl.classList.remove('slide-next', 'slide-prev');
+                void cardEl.offsetWidth;
+                cardEl.classList.add(animationDirection === 'next' ? 'slide-next' : 'slide-prev');
+            }
+
+            const dateStr = timelineDates[currentCardIndex];
+            const dateObj = parseISO(dateStr);
+            const isToday = dateStr === getTodayISO();
+            const isFuture = dateStr > getTodayISO();
+            const isOff = isWeekendOff(dateObj);
+
+            const dayName = ARABIC_DAYS[dateObj.getDay()];
+            const formattedDate = `${dayName}، ${dateObj.getDate()} ${ARABIC_MONTHS[dateObj.getMonth()]}`;
+            
+            document.getElementById('cardDayBadge').textContent = isToday ? `بطاقة اليوم (رقم ${currentCardIndex + 1})` : `اليوم ${currentCardIndex + 1}`;
+            document.getElementById('cardDateText').textContent = formattedDate;
+
+            const cardBody = document.getElementById('cardBody');
+            const statusPill = document.getElementById('cardStatusPill');
+            const feedbackBox = document.getElementById('smartFeedbackBox');
+
+            const loggedValue = appState.logs[dateStr];
+            const hasLogged = loggedValue !== undefined && loggedValue !== '';
+
+            // --- حالة يوم العطلة (الخميس والجمعة) ---
+            if (isOff) {
+                statusPill.textContent = 'عطلة';
+                statusPill.className = 'px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-[11px] font-bold';
+
+                cardBody.innerHTML = `
+                    <div class="text-center py-4 space-y-2.5">
+                        <h3 class="text-xl font-bold text-ink">اليوم إجازة ومراجعة</h3>
+                        <p class="text-xs text-muted max-w-xs mx-auto leading-relaxed">
+                            الخميس والجمعة راحة من الحفظ الجديد، خذي نفس أو راجعي اللي حفظتيه قبل.
+                        </p>
+                    </div>
+                `;
+
+                feedbackBox.className = 'mt-4 p-3.5 rounded-2xl text-xs leading-relaxed border bg-stone-50 border-stone-200/70 text-stone-700';
+                feedbackBox.innerHTML = `
+                    <p class="font-bold text-ink mb-0.5">وين وصلتي الحين؟</p>
+                    <p class="text-muted">
+                        خلصتي <strong>${metrics.totalMemorized} صفحة</strong>، وباقي لكِ <strong>${metrics.remainingPages} صفحة</strong> قبل رمضان.
+                    </p>
+                `;
+                return;
+            }
+
+            // --- حالة اليوم المستقبلي ---
+            if (isFuture) {
+                statusPill.textContent = 'قادم لاحقاً';
+                statusPill.className = 'px-3 py-1 rounded-full bg-stone-100 text-stone-600 text-[11px] font-bold';
+
+                cardBody.innerHTML = `
+                    <div class="text-center py-4 space-y-2.5">
+                        <h3 class="text-xl font-bold text-ink">هذا اليوم بعدين</h3>
+                        <p class="text-xs text-muted max-w-xs mx-auto leading-relaxed">
+                            وِرد حفظكِ <strong>${appState.dailyTarget} صفحات</strong>. نقدر نسجل إنجاز اليوم لما يجي موعده.
+                        </p>
+                    </div>
+                `;
+
+                feedbackBox.className = 'mt-4 p-3.5 rounded-2xl text-xs leading-relaxed border bg-stone-50 border-stone-200/70 text-stone-700';
+                feedbackBox.innerHTML = `
+                    <p class="font-bold text-ink mb-0.5">خطة الأيام الجاية جاهزة</p>
+                    <p class="text-muted">استخرثيهم تدريجياً؛ الباقي الآن <strong>${metrics.remainingPages} صفحة</strong>.</p>
+                `;
+                return;
+            }
+
+            // --- حالة يوم الحفظ العادي ---
+            if (hasLogged) {
+                if (Number(loggedValue) === 0) {
+                    statusPill.textContent = 'لم يُحفظ';
+                    statusPill.className = 'px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-[11px] font-bold';
+                } else {
+                    statusPill.textContent = 'تم الحفظ';
+                    statusPill.className = 'px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold';
+                }
+            } else {
+                statusPill.textContent = 'ورد اليوم';
+                statusPill.className = 'px-3 py-1 rounded-full bg-stone-100 text-stone-600 text-[11px] font-bold';
+            }
+
+            const inputValue = hasLogged ? loggedValue : appState.dailyTarget;
+
+            cardBody.innerHTML = `
+                <div class="text-center space-y-3.5">
+                    <div>
+                        <span class="text-[11px] font-medium text-muted">وردكِ حق اليوم</span>
+                        <h3 class="text-2xl font-bold text-ink mt-0.5">
+                            ${appState.dailyTarget} <span class="text-base font-bold text-emerald-600">صفحة</span>
+                        </h3>
+                    </div>
+
+                    <div class="bg-stone-50/90 border border-stone-200/70 rounded-2xl p-3.5 max-w-xs mx-auto">
+                        <label class="block text-[11px] font-bold text-stone-600 mb-2">كم صفحة حفظتي اليوم؟</label>
+                        
+                        <div class="flex items-center justify-center gap-3">
+                            <button type="button" onclick="adjustLogInput(-1)" class="w-9 h-9 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 font-bold text-base flex items-center justify-center active:scale-95">
+                                -
+                            </button>
+                            <input type="number" id="dailyLogInput" min="0" max="50" value="${inputValue}" 
+                                class="w-16 h-10 text-center text-lg font-bold bg-white border border-stone-300 rounded-xl focus:border-emerald-600 outline-none text-ink">
+                            <button type="button" onclick="adjustLogInput(1)" class="w-9 h-9 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 font-bold text-base flex items-center justify-center active:scale-95">
+                                +
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 mt-3">
+                            <button type="button" onclick="recordZero()" class="py-2 px-2.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors">
+                                صفر (ما حفظت)
+                            </button>
+                            <button type="button" onclick="saveDailyLog()" class="py-2 px-2.5 rounded-full text-[11px] font-bold bg-ink text-white hover:bg-stone-800 transition-colors">
+                                تم، احفظي
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            renderSmartFeedback(hasLogged, Number(loggedValue), metrics);
+        }
+
+        function renderSmartFeedback(hasLogged, loggedValue, metrics) {
+            const feedbackBox = document.getElementById('smartFeedbackBox');
+
+            if (hasLogged && loggedValue === 0) {
+                const streak = Math.max(1, metrics.consecutiveZeroDays);
+                // اختيار الرسالة المناسبة لشدة الانقطاع وتنويعها
+                const msgIndex = Math.min(streak - 1, ZERO_STREAK_MESSAGES.length - 1);
+                const selectedSadMsg = ZERO_STREAK_MESSAGES[msgIndex];
+
+                const streakBadge = streak > 1 
+                    ? `<span class="inline-block bg-rose-200/80 text-rose-900 text-[10px] font-bold px-2 py-0.5 rounded-full mb-1">انقطاع ${streak} أيام متواصلة</span>` 
+                    : '';
+
+                const delaySummary = metrics.delayDays > 0 
+                    ? `هذا التأخير أخّر وصولكِ للهدف بمقدار <strong>${metrics.delayDays} ${metrics.delayDays === 1 ? 'يوم' : 'أيام'}</strong>،` 
+                    : `هذا اليوم بيأخر موعد ختمكِ <strong>يوم إضافي</strong>،`;
+
+                feedbackBox.className = 'mt-4 p-3.5 rounded-2xl text-xs leading-relaxed border bg-rose-50/90 border-rose-200 text-rose-950';
+                feedbackBox.innerHTML = `
+                    <div>
+                        ${streakBadge}
+                        <p class="font-bold text-rose-900">${selectedSadMsg.title}</p>
+                        <p class="text-[11px] text-rose-900/90 mt-1 leading-relaxed">
+                            ${selectedSadMsg.body} ${delaySummary} وباقي لكِ <strong>${metrics.remainingPages} صفحة</strong> قبل رمضان.
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (hasLogged && loggedValue > 0) {
+                // اختيار نص تحفيزي مختلف بناءً على اليوم وعدد الصفحات المنجزة
+                const quoteIdx = (currentCardIndex + loggedValue) % MOTIVATIONAL_QUOTES.length;
+                const quote = MOTIVATIONAL_QUOTES[quoteIdx];
+                const isFinished = metrics.surahInfo.totalPages > 0 && metrics.remainingPages === 0;
+
+                feedbackBox.className = 'mt-4 p-3.5 rounded-2xl text-xs leading-relaxed border bg-emerald-50/90 border-emerald-200 text-emerald-950';
+                
+                if (isFinished) {
+                    feedbackBox.innerHTML = `
+                        <div>
+                            <p class="font-bold text-emerald-800">ختمتيها يا ${appState.userName}.. كفو والله!</p>
+                            <p class="text-[11px] text-emerald-900 mt-0.5">
+                                أنجزتي كل هدفكِ قبل رمضان، هنيئاً لكِ هذا الثبات وربي يثبته في قلبكِ.
+                            </p>
+                        </div>
+                    `;
+                } else {
+                    feedbackBox.innerHTML = `
+                        <div>
+                            <p class="font-bold text-emerald-800">${quote}</p>
+                            <p class="text-[11px] text-emerald-900/90 mt-1">
+                                رصيدكِ وصل <strong>${metrics.totalMemorized} صفحة</strong>، وباقي <strong>${metrics.remainingPages} صفحة</strong> (تقريباً <strong>${metrics.activeDaysNeeded} يوم</strong>) وتوصلين للختم.
+                            </p>
+                        </div>
+                    `;
+                }
+                return;
+            }
+
+            feedbackBox.className = 'mt-4 p-3.5 rounded-2xl text-xs leading-relaxed border bg-stone-50 border-stone-200/80 text-stone-700';
+            feedbackBox.innerHTML = `
+                <p class="text-[11px] text-muted">
+                    سجلي إنجازكِ اليوم عشان نحدّث لكِ عداد الختم ونشوف كم باقي على هدفكِ.
+                </p>
+            `;
+        }
+
+        // --- تفاعلات المستخدم داخل البطاقة ---
+        function adjustLogInput(delta) {
+            const input = document.getElementById('dailyLogInput');
+            if (!input) return;
+            const currentVal = parseInt(input.value) || 0;
+            input.value = Math.max(0, currentVal + delta);
+        }
+
+        function saveDailyLog() {
+            const dateStr = timelineDates[currentCardIndex];
+            if (dateStr > getTodayISO()) return;
+
+            const input = document.getElementById('dailyLogInput');
+            if (!input) return;
+            const val = Math.max(0, parseInt(input.value) || 0);
+            appState.logs[timelineDates[currentCardIndex]] = val;
+            saveState();
+            renderUI();
+        }
+
+        function recordZero() {
+            const dateStr = timelineDates[currentCardIndex];
+            if (dateStr > getTodayISO()) return;
+
+            const input = document.getElementById('dailyLogInput');
+            if (input) input.value = 0;
+            appState.logs[timelineDates[currentCardIndex]] = 0;
+            saveState();
+            renderUI();
+        }
+
+        // --- التنقل بين البطاقات ---
+        function navigateCard(step) {
+            const newIndex = currentCardIndex + step;
+            if (newIndex >= 0 && newIndex < timelineDates.length) {
+                currentCardIndex = newIndex;
+                renderUI(step > 0 ? 'next' : 'prev');
+            }
+        }
+
+        function jumpToToday() {
+            const todayIdx = timelineDates.indexOf(getTodayISO());
+            if (todayIdx !== -1 && todayIdx !== currentCardIndex) {
+                const dir = todayIdx > currentCardIndex ? 'next' : 'prev';
+                currentCardIndex = todayIdx;
+                renderUI(dir);
+            }
+        }
+
+        // السحب باللمس
+        let touchStartX = 0;
+        let touchEndX = 0;
+        const flashcardEl = document.getElementById('flashcard');
+
+        flashcardEl.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        flashcardEl.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                navigateCard(diff < 0 ? 1 : -1);
+            }
+        }, { passive: true });
+
+        // --- إدارة قائمة اختيار السور المتعددة ---
+        function renderSurahsCheckboxes(filterText = '') {
+            const container = document.getElementById('surahsCheckboxList');
+            const filtered = QURAN_SURAHS.filter(s => s.name.includes(filterText.trim()));
+            
+            container.innerHTML = filtered.map(surah => {
+                const isChecked = tempSelectedIds.has(surah.id);
+                return `
+                    <label class="flex items-center justify-between p-2 rounded-xl border cursor-pointer transition-all text-xs ${isChecked ? 'bg-emerald-50 border-emerald-500 text-emerald-900 font-bold' : 'bg-white border-stone-200/80 text-stone-700 hover:bg-stone-50'}">
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" value="${surah.id}" ${isChecked ? 'checked' : ''} onchange="toggleSurahSelection(${surah.id})" class="accent-emerald-600 rounded">
+                            <span>${surah.name}</span>
+                        </div>
+                        <span class="text-[10px] text-muted">${surah.pages} ص</span>
+                    </label>
+                `;
+            }).join('');
+
+            updateSelectedSurahsSummary();
+        }
+
+        function toggleSurahSelection(id) {
+            if (tempSelectedIds.has(id)) {
+                tempSelectedIds.delete(id);
+            } else {
+                tempSelectedIds.add(id);
+            }
+            renderSurahsCheckboxes(document.getElementById('surahSearchInput').value);
+        }
+
+        function filterSurahsList() {
+            renderSurahsCheckboxes(document.getElementById('surahSearchInput').value);
+        }
+
+        function updateSelectedSurahsSummary() {
+            const total = QURAN_SURAHS
+                .filter(s => tempSelectedIds.has(s.id))
+                .reduce((sum, s) => sum + s.pages, 0);
+            document.getElementById('selectedSurahsSummary').textContent = `${tempSelectedIds.size} سور (${total} صفحة)`;
+        }
+
+        // --- إدارة نافذة الإعدادات ---
+        function openSettings() {
+            document.getElementById('inputUserName').value = appState.userName || '';
+            document.getElementById('inputDailyPages').value = appState.dailyTarget;
+            document.getElementById('surahSearchInput').value = '';
+            
+            tempSelectedIds = new Set(appState.selectedSurahIds);
+            renderSurahsCheckboxes();
+            
+            document.getElementById('closeModalBtn').style.display = appState.isConfigured ? 'flex' : 'none';
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+
+        function closeSettings() {
+            if (!appState.isConfigured) return;
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        function saveSettings(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById('inputUserName');
+            const enteredName = nameInput.value.trim();
+
+            if (!enteredName) {
+                nameInput.setCustomValidity('اكتبي اسمكِ قبل حفظ الخطة');
+                nameInput.reportValidity();
+                nameInput.setCustomValidity('');
+                nameInput.focus();
+                return;
+            }
+
+            if (tempSelectedIds.size === 0) {
+                const searchInput = document.getElementById('surahSearchInput');
+                searchInput.setCustomValidity('اختاري سورة واحدة على الأقل');
+                searchInput.reportValidity();
+                searchInput.setCustomValidity('');
+                searchInput.focus();
+                return;
+            }
+
+            appState.userName = enteredName;
+            appState.selectedSurahIds = Array.from(tempSelectedIds);
+            appState.dailyTarget = Math.max(1, parseInt(document.getElementById('inputDailyPages').value) || 2);
+            
+            if (!appState.isConfigured) {
+                appState.startDate = getTodayISO();
+                appState.isConfigured = true;
+            }
+
+            saveState();
+            buildTimeline();
+            document.getElementById('settingsModal').classList.add('hidden');
+            renderUI();
+        }
+
+        // --- تشغيل التطبيق ---
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            buildTimeline();
+            renderUI();
+
+            if (!appState.isConfigured) {
+                openSettings();
+            }
+        });
+    </script>
+</body>
+</html>
